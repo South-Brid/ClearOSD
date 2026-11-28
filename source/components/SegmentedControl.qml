@@ -37,6 +37,7 @@ Rectangle {
                 id: segment
                 required property int index
                 required property var modelData
+                text: modelData
                 width: root.segmentWidth
                 height: root.height - 6
                 hoverEnabled: true

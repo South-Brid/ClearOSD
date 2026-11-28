@@ -6,7 +6,7 @@ Window {
     objectName: "overlayWindow"
     // Independent top-level HUD: minimizing/hiding settings must not hide it.
     transientParent: null
-    title: "ClearOSD Overlay"
+    title: "屏舵 · 桌面浮层"
     // The setting is physical pixels, matching RTSS's FNT height at zoom 1.
     property real pixelRatio: Screen.devicePixelRatio
     width: strip.implicitWidth

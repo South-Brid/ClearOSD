@@ -8,4 +8,8 @@ public:
     static Game foregroundGame();
     static bool isConnected();
     static bool clearLegacyOsd();
+    void resetRetries();
+private:
+    unsigned long long lastLaunch=0;
+    int attempts=0;
 };

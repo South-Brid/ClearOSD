@@ -2,42 +2,43 @@ pragma Singleton
 import QtQuick
 
 QtObject {
+    property bool daylight: false
     readonly property string fontFamily: "Microsoft YaHei UI"
     // Segoe Fluent Icons ships with Windows 11; MDL2 Assets shares its glyph codes on Windows 10.
     readonly property string iconFamily: Qt.fontFamilies().indexOf("Segoe Fluent Icons") >= 0
                                          ? "Segoe Fluent Icons" : "Segoe MDL2 Assets"
 
-    readonly property color window: "#0b0f15"
-    readonly property color sidebar: "#0f141b"
-    readonly property color surface: "#141a23"
-    readonly property color surfaceRaised: "#19202b"
-    readonly property color control: "#1c2430"
-    readonly property color controlHover: "#232c3a"
-    readonly property color controlPressed: "#2a3444"
-    readonly property color border: "#222a36"
-    readonly property color borderStrong: "#313b4b"
-    readonly property color track: "#2a3342"
+    readonly property color window: daylight ? "#f2f5f3" : "#101517"
+    readonly property color sidebar: daylight ? "#f2f5f3" : "#101517"
+    readonly property color surface: daylight ? "#ffffff" : "#181e21"
+    readonly property color surfaceRaised: daylight ? "#ffffff" : "#2b3437"
+    readonly property color control: daylight ? "#f2f5f3" : "#222a2d"
+    readonly property color controlHover: daylight ? "#e4ede7" : "#303c3d"
+    readonly property color controlPressed: daylight ? "#d7e5dd" : "#384743"
+    readonly property color border: daylight ? "#cdd7d1" : "#323c3e"
+    readonly property color borderStrong: daylight ? "#93a69a" : "#546361"
+    readonly property color track: daylight ? "#c3d1c8" : "#3c4849"
 
-    readonly property color text: "#e9eef5"
-    readonly property color textSecondary: "#aab4c3"
-    readonly property color textMuted: "#78849a"
-    readonly property color textDisabled: "#4f5a6b"
+    readonly property color text: daylight ? "#18241e" : "#edf2f0"
+    readonly property color textSecondary: daylight ? "#43594d" : "#c3ceca"
+    readonly property color textMuted: daylight ? "#506558" : "#a3b0af"
+    readonly property color textDisabled: daylight ? "#67796e" : "#81928a"
 
-    readonly property color accent: "#5bd6a0"
-    readonly property color accentHover: "#74e0b1"
-    readonly property color accentPressed: "#47bf8b"
-    readonly property color accentSoft: "#1f5bd6a0"
-    readonly property color accentBorder: "#805bd6a0"
-    readonly property color accentForeground: "#04211a"
+    readonly property color accent: daylight ? "#196940" : "#8ce3ba"
+    readonly property color accentHover: daylight ? "#20784b" : "#a3efcb"
+    readonly property color accentPressed: daylight ? "#11552f" : "#71cc9f"
+    readonly property color accentSoft: daylight ? "#deefe4" : "#223a2f"
+    readonly property color accentBorder: daylight ? "#94b59f" : "#527664"
+    readonly property color accentForeground: daylight ? "#ffffff" : "#123222"
 
     readonly property color warning: "#f0b86e"
-    readonly property color danger: "#f2777a"
+    readonly property color danger: daylight ? "#a52d35" : "#f2777a"
     readonly property color dangerSoft: "#1ff2777a"
 
     readonly property int radiusLarge: 16
-    readonly property int radiusMedium: 10
+    readonly property int radiusMedium: 6
     readonly property int radiusSmall: 6
-    readonly property int controlHeight: 36
+    readonly property int controlHeight: 28
 
     readonly property int fontTitle: 22
     readonly property int fontSection: 15

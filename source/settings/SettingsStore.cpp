@@ -13,7 +13,7 @@ const QStringList &SettingsStore::anchors(){
     static const QStringList values{"topLeft","topCenter","topRight","centerLeft","center","centerRight","bottomLeft","bottomCenter","bottomRight","custom"};
     return values;
 }
-QVariantMap SettingsStore::defaults(){return {{"refreshIntervalMs",700},{"fontSize",18},{"textColor","#ffffff"},{"backgroundColor","#111820"},{"backgroundOpacity",0.42},{"anchor","topRight"},{"edgeMargin",14},{"locked",false},{"hidden",false},{"screen",0},{"x",100},{"y",20},{"osdX",100},{"osdY",20},{"frameRateSchemaVersion",2},{"metrics",QStringList{"fps","trueFps","gpu","cpu","ram","cpuPower","gpuPower","cpuTemp","gpuTemp"}}};}
+QVariantMap SettingsStore::defaults(){return {{"daylight",false},{"refreshIntervalMs",700},{"fontSize",18},{"textColor","#ffffff"},{"backgroundColor","#111820"},{"backgroundOpacity",0.42},{"anchor","topRight"},{"edgeMargin",14},{"locked",false},{"hidden",false},{"screen",0},{"x",100},{"y",20},{"osdX",100},{"osdY",20},{"frameRateSchemaVersion",2},{"metrics",QStringList{"fps","trueFps","gpu","cpu","ram","cpuPower","gpuPower","cpuTemp","gpuTemp"}}};}
 
 int SettingsStore::normalizeRefreshInterval(const QVariant &value) {
     bool valid=false;

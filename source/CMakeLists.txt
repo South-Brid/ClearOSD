@@ -1,9 +1,10 @@
 cmake_minimum_required(VERSION 3.21)
-project(ClearOSD VERSION 1.0 LANGUAGES CXX)
+project(ScreenHelm VERSION 1.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_AUTOMOC ON)
 find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Widgets Qml Quick QuickControls2)
-qt_add_executable(ClearOSD WIN32
+add_executable(ClearOSD WIN32 LegacyLauncher.cpp app.rc)
+qt_add_executable(ScreenHelm WIN32
     app/Application.cpp
     app/Controller.cpp
     main.cpp
@@ -36,9 +37,13 @@ qt_add_executable(ClearOSD WIN32
     brightness/services/StartupManager.h
     app.rc
 )
-target_include_directories(ClearOSD PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
-qt_add_resources(ClearOSD qml PREFIX "/" FILES
+if(WIN32)
+    set_source_files_properties(app.rc PROPERTIES OBJECT_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/app.ico")
+endif()
+target_include_directories(ScreenHelm PRIVATE "${CMAKE_CURRENT_SOURCE_DIR}")
+qt_add_resources(ScreenHelm qml PREFIX "/" FILES
     Main.qml
+    app.ico
     components/qmldir
     components/Theme.qml
     components/AppearanceCard.qml
@@ -71,8 +76,8 @@ qt_add_resources(ClearOSD qml PREFIX "/" FILES
     components/UiSwitch.qml
     components/UiTextField.qml
 )
-target_compile_definitions(ClearOSD PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
-target_link_libraries(ClearOSD PRIVATE Qt6::Widgets Qt6::Qml Qt6::Quick Qt6::QuickControls2 user32 shell32 gdi32 advapi32 tdh)
+target_compile_definitions(ScreenHelm PRIVATE NOMINMAX WIN32_LEAN_AND_MEAN)
+target_link_libraries(ScreenHelm PRIVATE Qt6::Widgets Qt6::Qml Qt6::Quick Qt6::QuickControls2 user32 shell32 gdi32 advapi32 tdh)
 if(MINGW)
-    target_link_options(ClearOSD PRIVATE -static-libgcc -static-libstdc++)
+    target_link_options(ScreenHelm PRIVATE -static-libgcc -static-libstdc++)
 endif()

@@ -1,6 +1,7 @@
 #include "RtssClient.h"
 #include "platform/WindowsPlatform.h"
 #include "platform/SharedMemory.h"
+#include <QDir>
 #include <QLibrary>
 #include <cmath>
 using namespace WindowsPlatform;
@@ -43,7 +44,15 @@ bool RtssClient::clearLegacyOsd(){
 }
 
 void RtssClient::start() {
-    if(!processId("RTSS.exe"))launchHidden(rtssDir()+"/RTSS.exe");
+    const auto now=GetTickCount64();
+    if(attempts>=3||(lastLaunch&&now-lastLaunch<10000)||processId("RTSS.exe"))return;
+    lastLaunch=now;++attempts;
+    // "/s" is RTSS's autostart switch and exits unless its own "Start with Windows" is on.
+    const auto config=QDir::toNativeSeparators(rtssDir()+"/Profiles/Config").toStdWString();
+    WritePrivateProfileStringW(L"Settings",L"StartMinimized",L"1",config.c_str());
+    launchHidden(rtssDir()+"/RTSS.exe");
 }
+
+void RtssClient::resetRetries(){attempts=0;}
 
 bool RtssClient::isConnected(){Mapping memory(L"RTSSSharedMemoryV2");return memory.rtss();}

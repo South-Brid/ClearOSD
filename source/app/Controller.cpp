@@ -144,6 +144,7 @@ void Controller::sample(){
         if(closing)return;
         values=sensors.sample();
         connected=RtssClient::isConnected();
+        if(connected)rtss.resetRetries();else rtss.start();
         game=RtssClient::foregroundGame();if(game.pid&&game.fps>=0)values["fps"]=game.fps;
         renderedTracker.setTargetProcess(game.pid?game.pid:WindowsPlatform::foregroundProcessId());
         renderedSample=renderedTracker.sample();

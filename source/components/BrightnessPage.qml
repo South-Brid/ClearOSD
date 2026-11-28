@@ -3,20 +3,17 @@ import QtQuick.Controls
 import QtQuick.Layouts
 import "."
 
-PageScroll {
+Rectangle {
     id: page
     required property var controller
-    readonly property bool hasDisplays: controller.monitors.length > 0
+    required property bool compact
+    required property bool editing
+    signal editRequested()
+    property bool managing: false
     property bool confirmDelete: false
-
-    title: "亮度调节"
-    subtitle: "通过 Gamma 曲线调节显示效果；临时调节在退出时自动恢复，需要保留请保存为方案"
-    headerActions: UiSwitch {
-        text: "开机启动"
-        checked: page.controller.startupEnabled
-        onToggled: page.controller.startupEnabled = checked
-    }
-
+    readonly property bool hasDisplays: controller.monitors.length > 0
+    readonly property bool showControls: !compact || editing
+    radius: 10; color: Theme.surface; border.color: Theme.border
     Connections {
         target: page.controller
         function onSelectedProfileChanged() {
@@ -31,50 +28,47 @@ PageScroll {
         onTriggered: page.confirmDelete = false
     }
 
-    SectionCard {
-        title: "显示器"
-        subtitle: page.controller.monitors.length > 1 ? "选择要调节的显示器" : "当前只检测到一台可调节的显示器"
-        glyph: Theme.iconDisplay
 
-        GridLayout {
+    ColumnLayout {
+        anchors.fill: parent; anchors.margins: page.compact ? 10 : 15; spacing: 7
+        RowLayout {
             Layout.fillWidth: true
-            visible: page.hasDisplays
-            columns: Math.max(1, Math.min(page.controller.monitors.length, 3))
-            columnSpacing: 10
-            rowSpacing: 10
+            Label { Layout.fillWidth: true; text: "亮度调节"; color: Theme.text; font.pixelSize: 21; font.bold: true }
+            UiSwitch { text: "开机启动"; checked: page.controller.startupEnabled; onToggled: page.controller.startupEnabled = checked }
+        }
+        RowLayout {
+            Layout.fillWidth: true
+            Caption { Layout.fillWidth: true; text: "调节屏幕" }
+            UiComboBox {
+                Layout.preferredWidth: 164; enabled: page.hasDisplays
+                model: page.controller.monitors.map((m,i) => "显示器 " + (i+1) + (m.primary ? " · 主屏" : " · 扩展屏"))
+                displayText: page.hasDisplays ? currentText : "未检测到显示器"
+                currentIndex: page.controller.currentMonitorIndex
+                onActivated: index => page.controller.currentMonitorIndex = index
+            }
+        }
+        Row {
+            id: grayscale
+            Layout.fillWidth: true; Layout.preferredHeight: 16
             Repeater {
-                model: page.controller.monitors
-                delegate: MonitorTile {
-                    required property var modelData
+                model: 16
+                Rectangle {
                     required property int index
-                    Layout.fillWidth: true
-                    Layout.preferredWidth: 1
-                    text: "显示器 " + (index + 1)
-                    detail: modelData.width + " × " + modelData.height
-                    primary: modelData.primary
-                    selected: index === page.controller.currentMonitorIndex
-                    onClicked: page.controller.currentMonitorIndex = index
+                    width: grayscale.width / 16; height: 16
+                    // Windows applies the selected monitor's gamma ramp to these reference levels.
+                    color: Qt.rgba(index/15, index/15, index/15, 1)
                 }
             }
         }
-        Caption {
-            visible: !page.hasDisplays
-            text: "未检测到可调节的显示器"
+        RowLayout {
+            Layout.fillWidth: true
+            Caption { Layout.fillWidth: true; text: "灰阶预览" }
+            Caption { Layout.maximumWidth: page.width / 2; elide: Text.ElideRight; text: "方案 · " + page.controller.selectedProfile }
         }
-    }
-
-    SectionCard {
-        title: "显示调节"
-        subtitle: "拖动滑杆或直接输入数值，更改实时生效"
-        glyph: Theme.iconBrightness
-        enabled: page.hasDisplays
-        actions: UiButton {
-            variant: "ghost"
-            glyph: Theme.iconReset
-            text: "恢复当前"
-            onClicked: page.controller.resetCurrent()
-        }
-
+        UiButton { visible: page.compact; Layout.fillWidth: true; text: page.editing ? "← 返回双模块总览" : "显示参数、方案与快捷键"; onClicked: page.editRequested() }
+        ColumnLayout {
+            visible: page.showControls && !page.managing; enabled: page.hasDisplays
+            Layout.fillWidth: true; spacing: 9
         GammaSlider {
             Layout.fillWidth: true
             label: "Gamma"
@@ -100,140 +94,53 @@ PageScroll {
             onResetRequested: page.controller.resetParameter("contrast")
         }
 
-        Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.border }
 
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: 10
-            UiButton {
-                glyph: Theme.iconReset
-                text: "恢复全部显示器"
-                onClicked: page.controller.resetAll()
+            Flow {
+                Layout.fillWidth: true; Layout.preferredHeight: childrenRect.height; spacing: 4
+                UiButton { text: "恢复当前屏"; onClicked: page.controller.resetCurrent() }
+                UiButton { text: "同步到全部屏"; enabled: page.controller.monitors.length > 1; onClicked: page.controller.syncAll() }
+                UiButton { text: "恢复全部屏"; onClicked: page.controller.resetAll() }
             }
-            Item { Layout.fillWidth: true }
-            UiButton {
-                variant: "primary"
-                glyph: Theme.iconCopy
-                text: "同步到全部显示器"
-                enabled: page.controller.monitors.length > 1
-                onClicked: page.controller.syncAll()
-            }
-        }
-    }
-
-    SectionCard {
-        title: "方案与快捷键"
-        subtitle: "点击方案立即应用到当前显示器；保存会记录当前显示器的参数"
-        glyph: Theme.iconProfile
-
-        Flow {
-            Layout.fillWidth: true
-            spacing: 8
-            Repeater {
-                model: page.controller.profiles
-                delegate: ProfileChip {
-                    required property string modelData
-                    text: modelData
-                    hotkey: page.controller.profileHotkeys[modelData] || ""
-                    selected: modelData === page.controller.selectedProfile
-                    enabled: page.hasDisplays
-                    onClicked: page.controller.selectProfile(modelData)
-                }
-            }
-        }
-
-        Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.border }
-
-        GridLayout {
-            Layout.fillWidth: true
-            columns: 2
-            columnSpacing: 16
-            rowSpacing: 14
-
-            Field {
+            Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.border }
+            RowLayout {
                 Layout.fillWidth: true
-                Layout.preferredWidth: 1
-                label: "方案名称"
-                UiTextField {
-                    id: profileName
-                    Layout.fillWidth: true
-                    placeholderText: "输入新名称即可另存为新方案"
-                    text: page.controller.selectedProfile
+                Label { Layout.fillWidth: true; text: "应用方案"; color: Theme.text }
+                UiComboBox {
+                    Layout.preferredWidth: 140; model: page.controller.profiles
+                    currentIndex: page.controller.profiles.indexOf(page.controller.selectedProfile)
+                    onActivated: index => page.controller.selectProfile(model[index])
                 }
             }
-            Field {
-                Layout.fillWidth: true
-                Layout.preferredWidth: 1
-                label: "快捷键（可选，Backspace 清除）"
-                HotkeyField {
-                    id: hotkey
-                    Layout.fillWidth: true
-                    text: page.controller.selectedHotkey
-                }
-            }
+            Caption { Layout.fillWidth: true; wrapMode: Text.Wrap; text: "临时参数退出时恢复，保存方案后可再次应用。" }
         }
-
-        RowLayout {
-            Layout.fillWidth: true
-            spacing: 10
-            UiButton {
-                variant: "primary"
-                glyph: Theme.iconSave
-                text: "保存当前参数"
-                enabled: page.hasDisplays && profileName.text.trim().length > 0
-                onClicked: page.controller.saveProfile(profileName.text, hotkey.text)
+        ColumnLayout {
+            visible: page.showControls && page.managing; Layout.fillWidth: true
+            Label { text: "方案与快捷键"; color: Theme.text; font.bold: true }
+            UiComboBox {
+                Layout.fillWidth: true; model: page.controller.profiles
+                currentIndex: page.controller.profiles.indexOf(page.controller.selectedProfile)
+                onActivated: index => page.controller.selectProfile(model[index])
             }
-            UiButton {
-                glyph: Theme.iconUnlink
-                text: "解绑热键"
-                enabled: page.controller.selectedHotkey.length > 0
-                onClicked: page.controller.unbindHotkey(page.controller.selectedProfile)
-            }
-            Item { Layout.fillWidth: true }
-            UiButton {
-                variant: "danger"
-                glyph: Theme.iconDelete
-                text: page.confirmDelete ? "再次点击确认删除" : "删除“" + page.controller.selectedProfile + "”"
-                enabled: page.controller.selectedProfile !== "default"
-                onClicked: {
-                    if (!page.confirmDelete) {
-                        page.confirmDelete = true
-                        confirmTimeout.restart()
-                        return
+            Caption { text: "方案名称" }
+            UiTextField { id: profileName; Layout.fillWidth: true; text: page.controller.selectedProfile }
+            Caption { text: "快捷键（可选）" }
+            HotkeyField { id: hotkey; Layout.fillWidth: true; text: page.controller.selectedHotkey }
+            Flow {
+                Layout.fillWidth: true; Layout.preferredHeight: childrenRect.height; spacing: 4
+                UiButton { text: "保存当前参数"; variant: "primary"; enabled: page.hasDisplays && profileName.text.trim().length > 0; onClicked: page.controller.saveProfile(profileName.text, hotkey.text) }
+                UiButton { text: "解绑快捷键"; enabled: page.controller.selectedHotkey.length > 0; onClicked: page.controller.unbindHotkey(page.controller.selectedProfile) }
+                UiButton {
+                    text: page.confirmDelete ? "确认删除" : "删除方案"; variant: "danger"; enabled: page.controller.selectedProfile !== "default"
+                    onClicked: {
+                        if (page.confirmDelete) page.controller.deleteProfile(page.controller.selectedProfile)
+                        else { page.confirmDelete = true; confirmTimeout.restart() }
                     }
-                    page.confirmDelete = false
-                    page.controller.deleteProfile(page.controller.selectedProfile)
                 }
             }
         }
-    }
-
-    Rectangle {
-        Layout.fillWidth: true
-        implicitHeight: statusRow.implicitHeight + 20
-        radius: Theme.radiusMedium
-        color: Theme.surface
-        border.color: Theme.border
-        RowLayout {
-            id: statusRow
-            x: 14
-            y: 10
-            width: parent.width - 28
-            spacing: 10
-            Icon {
-                Layout.alignment: Qt.AlignTop
-                Layout.topMargin: 2
-                glyph: Theme.iconInfo
-                size: 14
-                color: Theme.accent
-            }
-            Label {
-                Layout.fillWidth: true
-                text: page.controller.statusText
-                color: Theme.textSecondary
-                font.pixelSize: Theme.fontCaption
-                wrapMode: Text.WordWrap
-            }
-        }
+        Item { Layout.fillHeight: true }
+        Caption { visible: page.showControls; Layout.fillWidth: true; text: page.controller.statusText; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight }
+        Rectangle { visible: page.showControls; Layout.fillWidth: true; implicitHeight: 1; color: Theme.border }
+        UiButton { visible: page.showControls; variant: "ghost"; text: page.managing ? "← 返回显示参数" : "方案与快捷键 ↗"; onClicked: page.managing = !page.managing }
     }
 }
