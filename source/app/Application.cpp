@@ -6,6 +6,8 @@
 #include <QQmlApplicationEngine>
 #include <QQmlContext>
 #include <QQuickStyle>
+#include <QQuickWindow>
+#include <QSGRendererInterface>
 #include <QSystemTrayIcon>
 #include <QMenu>
 #include <QIcon>
@@ -21,6 +23,7 @@ static QIcon appIcon(){return QIcon(QStringLiteral(":/app.ico"));}
 static void logMessage(QtMsgType type,const QMessageLogContext&,const QString &message){QFile f(dataDir()+"/app.log");if(f.open(QIODevice::Append))f.write((QDateTime::currentDateTime().toString(Qt::ISODate)+" "+QString::number(type)+" "+message+"\n").toUtf8());}
 
 int Application::run(int argc,char **argv){
+    QQuickWindow::setGraphicsApi(QSGRendererInterface::Software);
     QApplication app(argc,argv);app.setApplicationName("ClearOSD");app.setApplicationDisplayName(QStringLiteral("屏舵"));app.setOrganizationName("ClearOSD");app.setQuitOnLastWindowClosed(false);qInstallMessageHandler(logMessage);QQuickStyle::setStyle("Basic");
     if(app.arguments().contains("--clear-legacy-osd"))return RtssClient::clearLegacyOsd()?0:3;
     QLocalSocket existing;existing.connectToServer("ClearOSD.Native.Control");

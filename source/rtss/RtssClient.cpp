@@ -48,8 +48,11 @@ void RtssClient::start() {
     if(attempts>=3||(lastLaunch&&now-lastLaunch<10000)||processId("RTSS.exe"))return;
     lastLaunch=now;++attempts;
     // "/s" is RTSS's autostart switch and exits unless its own "Start with Windows" is on.
-    const auto config=QDir::toNativeSeparators(rtssDir()+"/Profiles/Config").toStdWString();
+    const auto profilesDir=rtssDir()+"/Profiles";
+    const auto config=QDir::toNativeSeparators(profilesDir+"/Config").toStdWString();
     WritePrivateProfileStringW(L"Settings",L"StartMinimized",L"1",config.c_str());
+    const auto selfProfile=QDir::toNativeSeparators(profilesDir+"/ScreenHelm.exe").toStdWString();
+    WritePrivateProfileStringW(L"Hooking",L"EnableHooking",L"0",selfProfile.c_str());
     launchHidden(rtssDir()+"/RTSS.exe");
 }
 
