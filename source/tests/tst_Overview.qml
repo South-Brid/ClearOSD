@@ -27,7 +27,11 @@ TestCase {
         property var profiles: ["default"]
         property string selectedProfile: "default"
         property string selectedHotkey: ""
+        property var profileHotkeys: ({})
+        property bool modified: false
         property string statusText: "就绪"
+        function selectProfile(name) { selectedProfile = name }
+        function saveProfile(name, hotkey) { return true }
     }
     App.Main { id: app }
 
@@ -68,13 +72,13 @@ TestCase {
         press("夜晚")
         tryCompare(C.Theme, "daylight", false)
         press("屏幕与位置 ↗"); checkBounds(app.contentItem); press("← 返回指标与外观")
-        press("方案与快捷键 ↗"); checkBounds(app.contentItem); press("← 返回显示参数")
+        press("+ 新建方案"); checkBounds(app.contentItem); press("取消")
         app.width = 320; app.height = 568; wait(80)
         verify(app.narrow)
         checkBounds(app.contentItem)
         press("指标、配色与位置"); compare(app.expanded,0); checkBounds(app.contentItem)
         press("← 返回双模块总览")
         press("显示参数、方案与快捷键"); compare(app.expanded,1); checkBounds(app.contentItem)
-        press("方案与快捷键 ↗"); checkBounds(app.contentItem)
+        press("保存"); checkBounds(app.contentItem)
     }
 }

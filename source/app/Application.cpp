@@ -24,7 +24,7 @@ static void logMessage(QtMsgType type,const QMessageLogContext&,const QString &m
 
 int Application::run(int argc,char **argv){
     QQuickWindow::setGraphicsApi(QSGRendererInterface::Software);
-    QApplication app(argc,argv);app.setApplicationName("ClearOSD");app.setApplicationDisplayName(QStringLiteral("屏舵"));app.setOrganizationName("ClearOSD");app.setQuitOnLastWindowClosed(false);qInstallMessageHandler(logMessage);QQuickStyle::setStyle("Basic");
+    QApplication app(argc,argv);app.setApplicationName("ClearOSD");app.setApplicationDisplayName(QStringLiteral("FuFu屏幕调节"));app.setOrganizationName("ClearOSD");app.setQuitOnLastWindowClosed(false);qInstallMessageHandler(logMessage);QQuickStyle::setStyle("Basic");
     if(app.arguments().contains("--clear-legacy-osd"))return RtssClient::clearLegacyOsd()?0:3;
     QLocalSocket existing;existing.connectToServer("ClearOSD.Native.Control");
     if(existing.waitForConnected(200)){existing.write(app.arguments().contains("--quit")?"quit":"show");existing.waitForBytesWritten(300);return 0;}
@@ -41,8 +41,8 @@ int Application::run(int argc,char **argv){
         qobject_cast<QQuickWindow*>(engine.rootObjects().first())->hide();
     QObject::connect(&server,&QLocalServer::newConnection,&controller,[&]{while(server.hasPendingConnections()){auto s=server.nextPendingConnection();QObject::connect(s,&QLocalSocket::readyRead,&controller,[&,s]{auto command=s->readAll();if(command=="quit")app.quit();else if(command=="diagnostics")s->write(QJsonDocument(QJsonObject::fromVariantMap(controller.diagnostics())).toJson(QJsonDocument::Compact));else controller.openSettings();s->disconnectFromServer();});QObject::connect(s,&QLocalSocket::disconnected,s,&QObject::deleteLater);}});
     QSystemTrayIcon tray(appIcon());QMenu menu;menu.addAction(QStringLiteral("打开设置"),&controller,&Controller::openSettings);menu.addAction(QStringLiteral("显示 / 隐藏"),&controller,&Controller::toggleHidden);
-    menu.addAction(QStringLiteral("锁定 / 解锁拖动"),&controller,[&]{controller.change("locked",!controller.config()["locked"].toBool());});menu.addSeparator();menu.addAction(QStringLiteral("恢复全部显示器亮度"),&brightness,&BrightnessController::resetAll);menu.addSeparator();menu.addAction(QStringLiteral("退出屏舵"),&app,&QApplication::quit);
-    tray.setContextMenu(&menu);tray.setToolTip(QStringLiteral("屏舵 · 右键打开设置"));tray.show();
+    menu.addAction(QStringLiteral("锁定 / 解锁拖动"),&controller,[&]{controller.change("locked",!controller.config()["locked"].toBool());});menu.addSeparator();menu.addAction(QStringLiteral("恢复全部显示器亮度"),&brightness,&BrightnessController::resetAll);menu.addSeparator();menu.addAction(QStringLiteral("退出 FuFu屏幕调节"),&app,&QApplication::quit);
+    tray.setContextMenu(&menu);tray.setToolTip(QStringLiteral("FuFu屏幕调节 · 右键打开设置"));tray.show();
     QObject::connect(&tray,&QSystemTrayIcon::activated,&controller,[&](auto r){if(r==QSystemTrayIcon::DoubleClick)controller.openSettings();});
     QObject::connect(&app,&QApplication::aboutToQuit,&controller,&Controller::close);
     return app.exec();

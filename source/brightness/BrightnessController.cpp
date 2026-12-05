@@ -72,6 +72,12 @@ BrightnessController::BrightnessController(QObject *parent)
             this, &BrightnessController::applyProfileFromHotkey);
     connect(QCoreApplication::instance(), &QCoreApplication::aboutToQuit,
             this, &BrightnessController::restoreDefaultsOnExit);
+    connect(this, &BrightnessController::parametersChanged,
+            this, &BrightnessController::modifiedChanged);
+    connect(this, &BrightnessController::selectedProfileChanged,
+            this, &BrightnessController::modifiedChanged);
+    connect(this, &BrightnessController::profilesChanged,
+            this, &BrightnessController::modifiedChanged);
 
     // Screen notifications arrive in bursts while Windows reconfigures.
     m_displayRefresh.setSingleShot(true);
@@ -129,6 +135,18 @@ QVariantMap BrightnessController::profileHotkeys() const
         }
     }
     return result;
+}
+
+bool BrightnessController::isModified() const
+{
+    if (m_displays.isEmpty()) {
+        return false;
+    }
+    const DisplayParameters current = currentParameters();
+    const DisplayParameters saved = parametersFromJson(profileObject(m_selectedProfile));
+    return !qFuzzyCompare(current.gamma, saved.gamma)
+        || !qFuzzyCompare(current.brightness + 1.0, saved.brightness + 1.0)
+        || !qFuzzyCompare(current.contrast, saved.contrast);
 }
 bool BrightnessController::startupEnabled() const { return m_startupEnabled; }
 QString BrightnessController::statusText() const { return m_statusText; }

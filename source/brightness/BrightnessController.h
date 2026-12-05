@@ -27,6 +27,7 @@ class BrightnessController final : public QObject
     Q_PROPERTY(QString selectedProfile READ selectedProfile NOTIFY selectedProfileChanged)
     Q_PROPERTY(QString selectedHotkey READ selectedHotkey NOTIFY selectedHotkeyChanged)
     Q_PROPERTY(QVariantMap profileHotkeys READ profileHotkeys NOTIFY profileHotkeysChanged)
+    Q_PROPERTY(bool modified READ isModified NOTIFY modifiedChanged)
     Q_PROPERTY(bool startupEnabled READ startupEnabled WRITE setStartupEnabled
                    NOTIFY startupEnabledChanged)
     Q_PROPERTY(QString statusText READ statusText NOTIFY statusTextChanged)
@@ -44,6 +45,7 @@ public:
     QString selectedProfile() const;
     QString selectedHotkey() const;
     QVariantMap profileHotkeys() const;
+    bool isModified() const;
     bool startupEnabled() const;
     QString statusText() const;
     QString configPath() const;
@@ -71,6 +73,7 @@ signals:
     void selectedProfileChanged();
     void selectedHotkeyChanged();
     void profileHotkeysChanged();
+    void modifiedChanged();
     void startupEnabledChanged();
     void statusTextChanged();
 

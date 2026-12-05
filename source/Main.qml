@@ -6,10 +6,10 @@ import "components"
 
 ApplicationWindow {
     id: settings
-    width: 920; height: 570
-    minimumWidth: 320; minimumHeight: 524
+    width: 960; height: 590
+    minimumWidth: 320; minimumHeight: 540
     visible: true
-    title: "硬件监控与亮度调节"
+    title: "FuFu屏幕调节"
     color: Theme.window
     font.family: Theme.fontFamily
     font.pixelSize: Theme.fontBody
@@ -52,7 +52,7 @@ ApplicationWindow {
         Rectangle {
             Layout.fillWidth: true
             implicitHeight: settings.narrow ? 43 : 53
-            color: Theme.window
+            color: Theme.surfaceRaised
             RowLayout {
                 anchors.fill: parent
                 anchors.leftMargin: 14
@@ -68,7 +68,7 @@ ApplicationWindow {
                         }
                     }
                 }
-                Label { text: "屏舵"; color: Theme.text; font.pixelSize: 20; font.bold: true }
+                Label { text: "FuFu屏幕调节"; color: Theme.text; font.pixelSize: 20; font.bold: true }
                 Item { Layout.fillWidth: true }
                 SegmentedControl {
                     Layout.preferredWidth: 90
@@ -87,7 +87,7 @@ ApplicationWindow {
             columns: settings.narrow ? 1 : 2
             rowSpacing: 8; columnSpacing: 12
             MonitorPage {
-                Layout.fillWidth: true; Layout.fillHeight: true; Layout.preferredWidth: 112
+                Layout.fillWidth: true; Layout.fillHeight: true; Layout.preferredWidth: 5
                 visible: !settings.narrow || settings.expanded !== 1
                 compact: settings.narrow
                 editing: settings.expanded === 0
@@ -96,7 +96,7 @@ ApplicationWindow {
                 onPickColor: function(field, value) { colorPicker.field = field; colorPicker.selectedColor = value; colorPicker.open() }
             }
             BrightnessPage {
-                Layout.fillWidth: true; Layout.fillHeight: true; Layout.preferredWidth: 100
+                Layout.fillWidth: true; Layout.fillHeight: true; Layout.preferredWidth: 7
                 visible: !settings.narrow || settings.expanded !== 0
                 compact: settings.narrow
                 editing: settings.expanded === 1
