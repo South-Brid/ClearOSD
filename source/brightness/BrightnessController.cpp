@@ -149,6 +149,7 @@ bool BrightnessController::isModified() const
         || !qFuzzyCompare(current.contrast, saved.contrast);
 }
 bool BrightnessController::startupEnabled() const { return m_startupEnabled; }
+bool BrightnessController::daylight() const { return m_configuration.value("theme") == "light"; }
 QString BrightnessController::statusText() const { return m_statusText; }
 QString BrightnessController::configPath() const { return m_store.path(); }
 
@@ -167,13 +168,22 @@ void BrightnessController::setGamma(double value) { setParameter(QStringLiteral(
 void BrightnessController::setBrightness(double value) { setParameter(QStringLiteral("brightness"), value); }
 void BrightnessController::setContrast(double value) { setParameter(QStringLiteral("contrast"), value); }
 
+void BrightnessController::setDaylight(bool daylight)
+{
+    if (daylight == this->daylight())
+        return;
+    m_configuration.insert("theme", daylight ? "light" : "dark");
+    emit daylightChanged();
+    persist();
+}
+
 void BrightnessController::setStartupEnabled(bool enabled)
 {
     if (m_startupEnabled == enabled) {
         return;
     }
     if (!StartupManager::setEnabled(enabled)) {
-        setStatus(QStringLiteral("开机启动设置失败，请检查注册表访问权限"));
+        setStatus(QStringLiteral("开机启动设置失败，旧版启动任务可能需要管理员权限"));
         emit startupEnabledChanged();
         return;
     }
@@ -433,7 +443,7 @@ void BrightnessController::ensureConfigurationDefaults()
     // Temporary display adjustments no longer persist between sessions.
     m_configuration.remove(QStringLiteral("last_params"));
     if (!m_configuration.contains(QStringLiteral("theme"))) {
-        m_configuration.insert(QStringLiteral("theme"), QStringLiteral("light"));
+        m_configuration.insert(QStringLiteral("theme"), QStringLiteral("dark"));
     }
     if (!m_configuration.contains(QStringLiteral("disclaimer_ack"))) {
         m_configuration.insert(QStringLiteral("disclaimer_ack"), false);

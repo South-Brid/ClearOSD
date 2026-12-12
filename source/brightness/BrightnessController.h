@@ -28,6 +28,7 @@ class BrightnessController final : public QObject
     Q_PROPERTY(QString selectedHotkey READ selectedHotkey NOTIFY selectedHotkeyChanged)
     Q_PROPERTY(QVariantMap profileHotkeys READ profileHotkeys NOTIFY profileHotkeysChanged)
     Q_PROPERTY(bool modified READ isModified NOTIFY modifiedChanged)
+    Q_PROPERTY(bool daylight READ daylight WRITE setDaylight NOTIFY daylightChanged)
     Q_PROPERTY(bool startupEnabled READ startupEnabled WRITE setStartupEnabled
                    NOTIFY startupEnabledChanged)
     Q_PROPERTY(QString statusText READ statusText NOTIFY statusTextChanged)
@@ -46,6 +47,7 @@ public:
     QString selectedHotkey() const;
     QVariantMap profileHotkeys() const;
     bool isModified() const;
+    bool daylight() const;
     bool startupEnabled() const;
     QString statusText() const;
     QString configPath() const;
@@ -54,6 +56,7 @@ public:
     void setGamma(double value);
     void setBrightness(double value);
     void setContrast(double value);
+    void setDaylight(bool daylight);
     void setStartupEnabled(bool enabled);
 
     Q_INVOKABLE void resetParameter(const QString &parameter);
@@ -74,6 +77,7 @@ signals:
     void selectedHotkeyChanged();
     void profileHotkeysChanged();
     void modifiedChanged();
+    void daylightChanged();
     void startupEnabledChanged();
     void statusTextChanged();
 

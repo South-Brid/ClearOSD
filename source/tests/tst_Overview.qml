@@ -5,33 +5,25 @@ import "../components" as C
 
 TestCase {
     id: test
-    name: "ScreenHelmOverview"
+    name: "ScreenHelmBrightness"
     when: windowShown
-    property QtObject backend: QtObject {
-        signal showSettings()
-        property var config: ({daylight:false, metrics:["fps","gpu"], screen:0, anchor:"topRight", hidden:false, locked:false, fontSize:18, backgroundOpacity:0.42, textColor:"#ffffff", backgroundColor:"#111820", edgeMargin:14, refreshIntervalMs:700})
-        property string status: "RTSS 已连接"
-        property string sensorNote: "硬件数据来自 LHM"
-        property var screenNames: ["1 · 主屏"]
-        property bool desktopVisible: !config.hidden
-        property var overlayStyle: ({fontFamily:"Consolas",fontWeight:500,fontSize:config.fontSize,textColor:config.textColor,backgroundColor:config.backgroundColor,backgroundOpacity:config.backgroundOpacity,text:"FPS 144  |  GPU 68%"})
-        function change(key, value) { const c = Object.assign({}, config); c[key] = value; config = c }
-    }
     property QtObject brightnessBackend: QtObject {
+        property bool daylight: false
         property var monitors: [{primary:true}]
         property bool startupEnabled: false
         property int currentMonitorIndex: 0
         property real gamma: 1
         property int brightness: 0
         property real contrast: 1
-        property var profiles: ["default"]
+        property var profiles: ["default", "方案1", "方案2", "方案3", "默认"]
         property string selectedProfile: "default"
         property string selectedHotkey: ""
-        property var profileHotkeys: ({})
+        property var profileHotkeys: ({"default":"Ctrl+1", "方案1":"Ctrl+2", "方案2":"Ctrl+3", "方案3":"Ctrl+4"})
         property bool modified: false
         property string statusText: "就绪"
         function selectProfile(name) { selectedProfile = name }
-        function saveProfile(name, hotkey) { return true }
+        property int saveCount: 0
+        function saveProfile(name, hotkey) { saveCount++; return true }
     }
     App.Main { id: app }
 
@@ -62,23 +54,32 @@ TestCase {
         }
     }
     function test_layoutAndThemes() {
-        app.width = 880; app.height = 620; wait(100)
+        wait(100)
         verify(!app.narrow)
         checkBounds(app.contentItem)
         press("白天")
         tryCompare(C.Theme, "daylight", true)
-        compare(backend.config.textColor, "#ffffff")
-        compare(backend.config.backgroundColor, "#111820")
         press("夜晚")
         tryCompare(C.Theme, "daylight", false)
-        press("屏幕与位置 ↗"); checkBounds(app.contentItem); press("← 返回指标与外观")
-        press("+ 新建方案"); checkBounds(app.contentItem); press("取消")
-        app.width = 320; app.height = 568; wait(80)
+        press("+ 新建方案")
+        checkBounds(app.contentItem)
+        press("取消")
+        press("保存当前方案")
+        compare(brightnessBackend.saveCount, 1)
+        app.width = 320; app.height = 700; wait(80)
         verify(app.narrow)
         checkBounds(app.contentItem)
-        press("指标、配色与位置"); compare(app.expanded,0); checkBounds(app.contentItem)
-        press("← 返回双模块总览")
-        press("显示参数、方案与快捷键"); compare(app.expanded,1); checkBounds(app.contentItem)
-        press("保存"); checkBounds(app.contentItem)
+        press("保存")
+        compare(brightnessBackend.saveCount, 2)
+        press("+ 新建方案")
+        checkBounds(app.contentItem)
+        press("取消")
+        app.height = app.minimumHeight
+        wait(80)
+        const scroll = findChild(app.contentItem, "brightnessScroll")
+        verify(scroll.contentHeight > scroll.availableHeight)
+        scroll.contentItem.contentY = scroll.contentHeight - scroll.availableHeight
+        const reset = findControl(app.contentItem, "恢复当前屏")
+        verify(reset.mapToItem(app.contentItem, 0, reset.height).y <= app.height)
     }
 }

@@ -7,12 +7,10 @@ Rectangle {
     id: page
     required property var controller
     required property bool compact
-    required property bool editing
-    signal editRequested()
     property bool creating: false
     property bool confirmDelete: false
     readonly property bool hasDisplays: controller.monitors.length > 0
-    readonly property bool showControls: !compact || editing
+    implicitHeight: body.implicitHeight + 2 * body.anchors.margins
     radius: 10; color: Theme.surface; border.color: Theme.border
 
     Connections {
@@ -32,6 +30,7 @@ Rectangle {
     }
 
     ColumnLayout {
+        id: body
         anchors.fill: parent
         anchors.margins: page.compact ? 10 : 15
         spacing: 10
@@ -67,20 +66,11 @@ Rectangle {
             }
         }
 
-        UiButton {
-            visible: page.compact
-            Layout.fillWidth: true
-            text: page.editing ? "← 返回双模块总览" : "显示参数、方案与快捷键"
-            onClicked: page.editRequested()
-        }
-
         ColumnLayout {
-            visible: page.showControls
             enabled: page.hasDisplays
             Layout.fillWidth: true
             spacing: 10
 
-            // Redesigned Profile Card (matching HTML mockup 1:1)
             Rectangle {
                 Layout.fillWidth: true
                 implicitHeight: profileBox.implicitHeight + 20
@@ -136,6 +126,7 @@ Rectangle {
 
                         AbstractButton {
                             id: addProfileBtn
+                            text: page.creating ? "取消" : "+ 新建方案"
                             implicitHeight: 30
                             implicitWidth: addLabel.implicitWidth + 20
                             hoverEnabled: true
@@ -150,7 +141,7 @@ Rectangle {
                                 id: addLabel
                                 horizontalAlignment: Text.AlignHCenter
                                 verticalAlignment: Text.AlignVCenter
-                                text: page.creating ? "取消" : "+ 新建方案"
+                                text: addProfileBtn.text
                                 color: addProfileBtn.hovered ? Theme.text : Theme.textMuted
                                 font.pixelSize: Theme.fontCaption
                             }
@@ -191,22 +182,25 @@ Rectangle {
 
                     RowLayout {
                         Layout.fillWidth: true
-                        spacing: 6
+                        spacing: page.compact ? 4 : 6
 
                         Caption { visible: !page.compact; text: "快捷键" }
                         HotkeyField {
                             id: hotkey
-                            Layout.preferredWidth: page.compact ? 110 : 138
+                            Layout.preferredWidth: page.compact ? 100 : 152
+                            Layout.fillWidth: page.compact
                             text: page.controller.selectedHotkey
                         }
                         UiButton {
+                            Layout.preferredWidth: page.compact ? 40 : implicitWidth
                             text: "解绑"
                             variant: "ghost"
                             enabled: page.controller.selectedHotkey.length > 0
                             onClicked: page.controller.unbindHotkey(page.controller.selectedProfile)
                         }
-                        Item { Layout.fillWidth: true }
+                        Item { visible: !page.compact; Layout.fillWidth: true }
                         UiButton {
+                            Layout.preferredWidth: page.compact ? (page.confirmDelete ? 64 : 44) : implicitWidth
                             text: page.confirmDelete ? "确认删除" : "删除"
                             variant: "danger"
                             enabled: page.controller.selectedProfile !== "default"
@@ -216,6 +210,7 @@ Rectangle {
                             }
                         }
                         UiButton {
+                            Layout.preferredWidth: page.compact ? 44 : implicitWidth
                             text: page.compact ? "保存" : "保存当前方案"
                             variant: "primary"
                             enabled: page.hasDisplays && page.controller.selectedProfile.length > 0
@@ -252,7 +247,7 @@ Rectangle {
                 }
                 RowLayout {
                     Layout.fillWidth: true
-                    Caption { Layout.fillWidth: true; text: "灰阶实时预览" }
+                    Caption { visible: !page.compact; Layout.fillWidth: true; text: "灰阶实时预览" }
                     Caption {
                         font.family: "Consolas"
                         text: "Gamma " + Number(page.controller.gamma).toFixed(2)
@@ -290,21 +285,22 @@ Rectangle {
 
         Item { Layout.fillHeight: true }
 
-        Rectangle { visible: page.showControls; Layout.fillWidth: true; implicitHeight: 1; color: Theme.border }
-        RowLayout {
-            visible: page.showControls
+        Rectangle { Layout.fillWidth: true; implicitHeight: 1; color: Theme.border }
+        GridLayout {
             Layout.fillWidth: true
-            spacing: 6
+            columns: page.compact ? 3 : 4
+            columnSpacing: 6
             Caption {
+                Layout.columnSpan: page.compact ? 3 : 1
                 Layout.fillWidth: true
                 text: page.controller.statusText
                 wrapMode: Text.Wrap
                 maximumLineCount: 1
                 elide: Text.ElideRight
             }
-            UiButton { text: "恢复当前屏"; enabled: page.hasDisplays; onClicked: page.controller.resetCurrent() }
-            UiButton { text: "同步全部屏"; enabled: page.controller.monitors.length > 1; onClicked: page.controller.syncAll() }
-            UiButton { text: "恢复全部屏"; enabled: page.hasDisplays; onClicked: page.controller.resetAll() }
+            UiButton { Layout.fillWidth: page.compact; text: "恢复当前屏"; enabled: page.hasDisplays; onClicked: page.controller.resetCurrent() }
+            UiButton { Layout.fillWidth: page.compact; text: "同步全部屏"; enabled: page.controller.monitors.length > 1; onClicked: page.controller.syncAll() }
+            UiButton { Layout.fillWidth: page.compact; text: "恢复全部屏"; enabled: page.hasDisplays; onClicked: page.controller.resetAll() }
         }
     }
 }

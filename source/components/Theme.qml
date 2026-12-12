@@ -55,26 +55,8 @@ QtObject {
     }
 
     // Segoe Fluent Icons / MDL2 code points.
-    readonly property string iconMonitor: "\uE9D9"
     readonly property string iconBrightness: "\uE706"
-    readonly property string iconDisplay: "\uE7F4"
-    readonly property string iconEye: "\uE890"
-    readonly property string iconList: "\uE8FD"
-    readonly property string iconColor: "\uE790"
-    readonly property string iconPosition: "\uE81E"
-    readonly property string iconLock: "\uE72E"
-    readonly property string iconInfo: "\uE946"
-    readonly property string iconCheck: "\uE73E"
     readonly property string iconChevronDown: "\uE70D"
     readonly property string iconReset: "\uE777"
-    readonly property string iconCopy: "\uE8C8"
-    readonly property string iconSave: "\uE74E"
-    readonly property string iconDelete: "\uE74D"
     readonly property string iconKeyboard: "\uE765"
-    readonly property string iconUnlink: "\uE711"
-    readonly property string iconMinimize: "\uE921"
-    readonly property string iconAdd: "\uE710"
-    readonly property string iconRemove: "\uE738"
-    readonly property string iconEdit: "\uE70F"
-    readonly property string iconProfile: "\uE8F1"
 }
